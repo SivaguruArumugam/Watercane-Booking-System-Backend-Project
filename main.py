@@ -19,12 +19,12 @@ def welcome():
 # ____________________________User Registration_________________________________
 
 class UserRegister(BaseModel):
+    user_id: str
     name: str
     email: str
     ph_no: int
     address: str
     password: str
-
 
 @app.post("/user/register")
 def register(item: UserRegister):
@@ -182,8 +182,20 @@ class UpdateDeatils(BaseModel):
 def user_edit_details(items: UpdateDeatils):
     mydb = sql_connect()
     cursor = mydb.cursor(dictionary=True)
-    cursor.execute(f"update values into datas name='{items.name}', email='{items.email}', ph_no='{items.ph_no}', address='{items.address}', password='{items.password} ')")
+    cursor.execute(f"update values into datas name='{items.name}', email='{items.email}', ph_no='{items.ph_no}', address='{items.address}', password='{items.password} where user_id='{items.user.id}' ')")
     mydb.commit()
     mydb.close()
     data = cursor.fetchall()
     return{"message": "Edited Successfully", "Edited Datas":data}
+
+#__________________________Delete User Details___________________________
+
+@app.delete("/user/delete-details")
+def user_delete_details(items: UpdateDeatils):
+    mydb = sql_connect()
+    cursor = mydb.cursor(dictionary=True)
+    cursor.execute(f"delete table datas where user_id='{items.user_id}'")
+    mydb.commit()
+    mydb.close()
+    data = cursor.fetchall()
+    return{"message": "Deleted Successfully", "Deleted Datas":data}
